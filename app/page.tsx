@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { projects } from "./data/projects";
-import { RagDemo, SupportDemo, EvalDemo } from "./components/Demos";
+import { RagDemo, SupportDemo, EvalDemo, GatewayDemo, WorkflowDemo, DeliveryDemo, IngestionDemo, PilotDemo } from "./components/Demos";
+import { ContactSection } from "./components/ContactSection";
 
 const capabilities = [
   ["Applied AI", "RAG · LLM applications · evaluation · agentic systems"],
@@ -20,7 +21,7 @@ export default function Home() {
       <nav className="nav shell">
         <a className="brand" href="#top"><span className="brand-mark">FA</span><span>FRANCK ASKET<span className="brand-sub">ENGINEERING PORTFOLIO</span></span></a>
         <div className="nav-links"><a href="#work">Selected work</a><a href="#approach">Approach</a><a href="#about">About</a></div>
-        <a className="nav-cta" href="https://github.com/frank-asket">Let&apos;s talk <span>↗</span></a>
+        <a className="nav-cta" href="#contact">Let&apos;s talk <span>↗</span></a>
       </nav>
 
       <section className="hero shell" id="top">
@@ -28,7 +29,7 @@ export default function Home() {
           <div className="eyebrow"><span className="pulse" /> FORWARD DEPLOYED ENGINEER · ACCRA, GHANA</div>
           <h1>I turn complex<br /><em>AI ideas</em> into<br />working systems.</h1>
           <p className="hero-text">I work at the intersection of engineering and real-world operations — building useful AI products, integrating them into existing workflows, and making them reliable in production.</p>
-          <div className="hero-actions"><a className="button button-dark" href="#work">Explore selected work <span>↓</span></a><a className="text-link" href="https://github.com/frank-asket">Get in touch ↗</a></div>
+          <div className="hero-actions"><a className="button button-dark" href="#work">Explore selected work <span>↓</span></a><a className="text-link" href="#contact">Get in touch ↗</a></div>
           <div className="hero-meta"><span>7+ YEARS BUILDING SOFTWARE</span><span>AI SYSTEMS · FULL-STACK · DELIVERY</span></div>
         </div>
         <div className="hero-art" aria-label="Abstract system architecture illustration">
@@ -50,7 +51,7 @@ export default function Home() {
             <div className="detail-top"><span>CASE FILE / {selected.number}</span><span className="status"><i /> {selected.status}</span></div>
             <div className="detail-graphic"><div className="graphic-grid" /><div className="graphic-flow"><span>INPUT</span><b>→</b><span className="graphic-active">PROCESS</span><b>→</b><span>OUTPUT</span></div><div className="graphic-caption">SYSTEM DESIGN / {selected.number}</div></div>
             <div className="detail-copy"><div className="eyebrow">{selected.category}</div><h3>{selected.title}</h3><p>{selected.description}</p><div className="tags">{selected.stack.map(tag => <span key={tag}>{tag}</span>)}</div><p className="detail-note">{selected.detail}</p><div className="link-row"><Link className="case-link" href={`/apps/${selected.appSlug}`}>Open the live app →</Link><Link className="case-link alt" href={`/projects/${selected.slug}`}>Read the case study</Link></div></div>
-            {active < 3 ? <div className="demo-panel"><div className="demo-heading"><span>OFFLINE PREVIEW · NO MODEL</span><span>SYNTHETIC DATA</span></div>{active === 0 ? <RagDemo /> : active === 1 ? <SupportDemo /> : <EvalDemo />}</div> : <div className="demo-panel architecture-note"><span>ENGINEERING PRINCIPLE</span><p>{selected.detail}</p></div>}
+            <div className="demo-panel"><div className="demo-heading"><span>{active === 5 ? "LIVE PROBE" : "OFFLINE PREVIEW · NO MODEL"}</span><span>SYNTHETIC DATA</span></div>{active === 0 ? <RagDemo /> : active === 1 ? <SupportDemo /> : active === 2 ? <EvalDemo /> : active === 3 ? <GatewayDemo /> : active === 4 ? <WorkflowDemo /> : active === 5 ? <DeliveryDemo /> : active === 6 ? <IngestionDemo /> : <PilotDemo />}</div>
           </div>
         </div>
         <p className="disclaimer">These are portfolio demonstrations and architecture case studies. Sample interactions use synthetic data and do not represent customer deployments or measured production outcomes.</p>
@@ -60,8 +61,8 @@ export default function Home() {
 
       <section className="capabilities-section shell" id="about"><div className="eyebrow">03 / CAPABILITIES</div><div className="capability-grid"><h2>From first<br /><em>conversation</em><br />to production.</h2><div>{capabilities.map(([title, desc]) => <div className="capability" key={title}><span>{title}</span><p>{desc}</p></div>)}</div></div></section>
 
-      <section className="contact-section"><div className="shell contact-inner"><div className="eyebrow">HAVE A CHALLENGE IN MIND?</div><h2>Let&apos;s make<br /><em>it work.</em></h2><p>Open to Forward Deployed Engineer, AI Engineer, and product engineering opportunities — remote or on-site.</p><a className="button button-light" href="https://github.com/frank-asket">Start a conversation ↗</a><div className="contact-orbit" /></div></section>
-      <footer className="footer shell"><a className="brand" href="#top"><span className="brand-mark">FA</span><span>FRANCK ASKET<span className="brand-sub">ENGINEERING PORTFOLIO</span></span></a><span>© 2026 FRANCK ASKET · BUILT WITH INTENTION</span><div><a href="https://github.com/frank-asket" target="_blank" rel="noreferrer">GITHUB ↗</a><a href="https://github.com/frank-asket">EMAIL ↗</a></div></footer>
+      <ContactSection />
+      <footer className="footer shell"><a className="brand" href="#top"><span className="brand-mark">FA</span><span>FRANCK ASKET<span className="brand-sub">ENGINEERING PORTFOLIO</span></span></a><span>© 2026 FRANCK ASKET · BUILT WITH INTENTION</span><div><a href="https://github.com/frank-asket" target="_blank" rel="noreferrer">GITHUB ↗</a><a href="mailto:asketfranckolivieralex@gmail.com">EMAIL ↗</a></div></footer>
     </main>
   );
 }

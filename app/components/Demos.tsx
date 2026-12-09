@@ -83,3 +83,156 @@ export function EvalDemo() {
     </>
   );
 }
+
+export function GatewayDemo() {
+  const [scope, setScope] = useState<"read" | "write" | "admin">("read");
+  const [tool, setTool] = useState<"get_order" | "add_order_note" | "update_order_status">("add_order_note");
+  const [checked, setChecked] = useState<{ allowed: boolean; reason: string } | null>(null);
+
+  function check() {
+    const allowedMap = {
+      read: ["get_order"],
+      write: ["get_order", "add_order_note"],
+      admin: ["get_order", "add_order_note", "update_order_status"],
+    };
+    const ok = allowedMap[scope].includes(tool);
+    setChecked({
+      allowed: ok,
+      reason: ok
+        ? `200 OK — ${scope} token permits ${tool}. Logged to audit trail.`
+        : `-32003 DENIED — ${scope} token lacks required scope for ${tool}.`,
+    });
+  }
+
+  return (
+    <>
+      <label htmlFor="gw-scope">Caller token scope</label>
+      <select id="gw-scope" value={scope} onChange={(e) => { setScope(e.target.value as "read" | "write" | "admin"); setChecked(null); }}>
+        <option value="read">demo-read-token (orders:read)</option>
+        <option value="write">demo-write-token (orders:read, orders:write)</option>
+        <option value="admin">demo-admin-token (orders:read, orders:write, orders:admin)</option>
+      </select>
+      <label htmlFor="gw-tool" style={{ marginTop: 10 }}>Tool call</label>
+      <select id="gw-tool" value={tool} onChange={(e) => { setTool(e.target.value as "get_order" | "add_order_note" | "update_order_status"); setChecked(null); }}>
+        <option value="get_order">get_order (orders:read)</option>
+        <option value="add_order_note">add_order_note (orders:write)</option>
+        <option value="update_order_status">update_order_status (orders:admin)</option>
+      </select>
+      <button className="run-button" onClick={check}>Test scope gate ↗</button>
+      {checked && (
+        <div className="demo-result" aria-live="polite">
+          <strong className={checked.allowed ? "ok" : "bad"}>{checked.allowed ? "Authorized" : "Denied by gateway"}</strong>
+          <p>{checked.reason}</p>
+        </div>
+      )}
+    </>
+  );
+}
+
+const WF_STATES = ["planning", "executing", "verifying", "awaiting_approval", "approved"] as const;
+export function WorkflowDemo() {
+  const [step, setStep] = useState(0);
+  return (
+    <>
+      <label>State machine preview ({WF_STATES[step]})</label>
+      <div className="demo-result">
+        <strong>State: {WF_STATES[step].replace("_", " ")}</strong>
+        <p>
+          {step === 0 && "Planner proposes bounded steps (max 4)."}
+          {step === 1 && "Worker executes step 1 grounded strictly in provided context."}
+          {step === 2 && "Independent verifier checks output before advancing or retrying."}
+          {step === 3 && "Execution pauses at human approval gate."}
+          {step === 4 && "Approved by human operator. Output finalized."}
+        </p>
+      </div>
+      <button className="run-button" onClick={() => setStep((s) => (s + 1) % WF_STATES.length)}>
+        {step < WF_STATES.length - 1 ? "Advance state →" : "Reset preview ↺"}
+      </button>
+    </>
+  );
+}
+
+export function DeliveryDemo() {
+  const [status, setStatus] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function ping() {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/health", { cache: "no-store" });
+      const data = await res.json();
+      setStatus(`${data.status.toUpperCase()} · ${data.model} · Node ${data.node}`);
+    } catch {
+      setStatus("Unreachable");
+    }
+    setBusy(false);
+  }
+
+  return (
+    <>
+      <label>Live deployment probe (/api/health)</label>
+      <button className="run-button" onClick={ping} disabled={busy}>{busy ? "Checking…" : "Check health endpoint ↗"}</button>
+      {status && (
+        <div className="demo-result" aria-live="polite">
+          <strong>Runtime status</strong>
+          <p>{status}</p>
+        </div>
+      )}
+    </>
+  );
+}
+
+export function IngestionDemo() {
+  const [sample, setSample] = useState("ama.mensah@ghana.co · +233 24 555 0192 · sk_live_9981abc");
+  const [redacted, setRedacted] = useState<string | null>(null);
+
+  function scrub() {
+    const out = sample
+      .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, (m) => `${m[0]}***@${m.split("@")[1]}`)
+      .replace(/(?:\+?\d[\d\s\-()]{7,15}\d)/g, (m) => `***-***-${m.replace(/\D/g, "").slice(-2)}`)
+      .replace(/\b(?:sk|pk|tok|key)_[A-Za-z0-9_-]{6,}\b/gi, "[REDACTED_KEY]");
+    setRedacted(out);
+  }
+
+  return (
+    <>
+      <label htmlFor="ing-prev">Test boundary PII scrubber</label>
+      <div className="demo-input-row">
+        <input id="ing-prev" value={sample} onChange={(e) => { setSample(e.target.value); setRedacted(null); }} />
+        <button onClick={scrub}>Scrub ↗</button>
+      </div>
+      {redacted && (
+        <div className="demo-result" aria-live="polite">
+          <strong>Redacted output</strong>
+          <p>{redacted}</p>
+        </div>
+      )}
+    </>
+  );
+}
+
+export function PilotDemo() {
+  const [tickets, setTickets] = useState(5000);
+  const currentCost = Math.round((tickets * 8) / 60 * 25);
+  const aiCost = Math.round(tickets * 0.65 * 0.012 + 120);
+  const netSavings = Math.round(currentCost * 0.65 - aiCost);
+
+  return (
+    <>
+      <label htmlFor="pilot-prev">Monthly tickets: {tickets.toLocaleString()} (8 min @ $25/hr)</label>
+      <input
+        id="pilot-prev"
+        type="range"
+        min={1000}
+        max={25000}
+        step={1000}
+        value={tickets}
+        onChange={(e) => setTickets(Number(e.target.value))}
+      />
+      <div className="demo-result">
+        <strong>Projected 65% routine automation</strong>
+        <p>Current spend: ${currentCost.toLocaleString()}/mo · AI + infra: ${aiCost.toLocaleString()}/mo · Net savings: ${netSavings.toLocaleString()}/mo</p>
+      </div>
+    </>
+  );
+}

@@ -84,4 +84,86 @@ code,.code{font:12px "DM Mono",monospace;background:#f4f6f1;padding:1px 5px;bord
 .code{display:block;padding:14px;overflow-x:auto;white-space:pre;border-radius:8px}
 .approve{margin-top:18px;padding:14px;border:1px solid var(--lime);border-radius:10px;background:#f6faee}
 .app-card .case-table{margin-top:8px;display:block;overflow-x:auto}
-@media(max-width:640px){.demo-input-row{flex-direction:column}}
+.grid-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.app-select{width:100%;border:1px solid var(--line);border-radius:8px;padding:11px 12px;font:14px "DM Sans",sans-serif;background:#fff;color:var(--ink)}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.inline-check{display:inline-flex!important;align-items:center;gap:8px;margin:0!important;cursor:pointer;font-size:12px!important;text-transform:none!important}
+.link-btn{background:transparent;border:0;padding:0;color:#4b564f;text-decoration:underline;font:600 12px "DM Sans",sans-serif;cursor:pointer}
+.link-btn:hover{color:var(--orange)}
+.secondary-btn{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 13px;white-space:nowrap}
+.secondary-btn:hover{border-color:var(--ink)}
+.feedback-bar input{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:13px "DM Sans",sans-serif}
+@media(max-width:640px){.demo-input-row,.grid-two{flex-direction:column;grid-template-columns:1fr}}
+
+/* homepage animations */
+@keyframes pulse-ring{0%{box-shadow:0 0 0 0 #8bbf4066}70%{box-shadow:0 0 0 9px #8bbf4000}100%{box-shadow:0 0 0 0 #8bbf4000}}
+@keyframes orbit-spin-1{from{transform:rotate(-24deg)}to{transform:rotate(336deg)}}
+@keyframes orbit-spin-2{from{transform:rotate(38deg)}to{transform:rotate(-322deg)}}
+@keyframes orbit-spin-3{from{transform:rotate(67deg)}to{transform:rotate(427deg)}}
+@keyframes core-breathe{0%,100%{transform:scale(1);box-shadow:0 20px 60px #26372d25}50%{transform:scale(1.035);box-shadow:0 24px 72px #26372d38}}
+@keyframes core-ring-glow{0%,100%{border-color:#65776a}50%{border-color:#c8f16966}}
+@keyframes node-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes node-signal{0%,100%{opacity:.45;transform:scale(.9)}40%{opacity:1;transform:scale(1.25);box-shadow:0 0 0 4px #ff754d2b}}
+@keyframes grid-drift{from{background-position:0 0,0 0}to{background-position:22px 22px,22px 22px}}
+@keyframes flow-arrow{0%,100%{transform:translateX(0);opacity:.65}50%{transform:translateX(3px);opacity:1}}
+@keyframes flow-active-pulse{0%,100%{box-shadow:0 0 0 0 #17231f22}50%{box-shadow:0 0 0 6px #c8f16944}}
+@keyframes contact-orbit-spin{0%{transform:rotate(0deg) scale(1)}50%{transform:rotate(180deg) scale(1.04)}100%{transform:rotate(360deg) scale(1)}}
+
+.pulse,.status i{animation:pulse-ring 2.4s ease-out infinite}
+.orbit-one{animation:orbit-spin-1 28s linear infinite;will-change:transform}
+.orbit-two{animation:orbit-spin-2 42s linear infinite;will-change:transform}
+.orbit-three{animation:orbit-spin-3 34s linear infinite;will-change:transform}
+.core{animation:core-breathe 5.5s ease-in-out infinite;will-change:transform}
+.core-inner{animation:core-ring-glow 5.5s ease-in-out infinite}
+.node{animation:node-float 6s ease-in-out infinite;transition:transform .25s ease,box-shadow .25s ease}
+.node:hover{box-shadow:0 12px 28px #2333261a}
+.node-a{animation-delay:0s}
+.node-b{animation-delay:1.5s}
+.node-c{animation-delay:3s}
+.node-d{animation-delay:4.5s}
+.node i{animation:node-signal 3.2s ease-in-out infinite}
+.node-a i{animation-delay:0s}
+.node-b i{animation-delay:.8s}
+.node-c i{animation-delay:1.6s}
+.node-d i{animation-delay:2.4s}
+.graphic-grid{animation:grid-drift 18s linear infinite}
+.graphic-flow b{display:inline-block;animation:flow-arrow 1.8s ease-in-out infinite}
+.graphic-flow .graphic-active{animation:flow-active-pulse 2.6s ease-in-out infinite}
+.contact-orbit{display:grid;place-items:center;border:0;box-shadow:none;pointer-events:none;animation:none}
+.c-ring{position:absolute;border-radius:50%;border:1px solid #536458;will-change:transform}
+.c-ring-outer{inset:-40px;border-style:dashed;border-color:#53645888;animation:c-spin 32s linear infinite}
+.c-ring-mid{inset:0;border-color:#697e6f;box-shadow:0 0 0 36px #ffffff04;animation:c-ellipse-a 18s linear infinite}
+.c-ring-inner{inset:58px;border-color:#c8f16944;animation:c-ellipse-b 14s linear infinite reverse}
+.c-core{width:18px;height:18px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 #c8f16955,0 0 24px #c8f16944;animation:c-core-pulse 3s ease-in-out infinite}
+.c-sat{position:absolute;inset:0;animation:c-spin 12s linear infinite;will-change:transform}
+.c-sat::before{content:"";position:absolute;width:8px;height:8px;border-radius:50%;top:-4px;left:50%;transform:translateX(-50%)}
+.c-sat-a::before{background:var(--lime);box-shadow:0 0 12px #c8f169aa}
+.c-sat-b{inset:58px;animation-duration:9s;animation-direction:reverse}
+.c-sat-b::before{background:var(--orange);width:7px;height:7px;top:-3.5px;box-shadow:0 0 12px #ff754daa}
+.contact-inner:hover .c-ring-outer{border-color:#c8f16955}
+.contact-inner:hover .c-ring-inner{border-color:#c8f16988}
+.contact-inner .button-light span{display:inline-block;transition:transform .2s ease}
+.contact-inner .button-light:hover span{transform:translate(3px,-3px)}
+.contact-inner .button-light:hover{box-shadow:0 10px 28px #c8f16930}
+.button,.nav-cta,.project-arrow{transition:transform .2s ease,background-color .2s ease,color .2s ease,box-shadow .2s ease}
+.button:hover{transform:translateY(-1px)}
+.project-row:hover .project-arrow,.project-row.active .project-arrow{transform:translate(2px,-2px)}
+@keyframes c-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes c-ellipse-a{0%{transform:rotate(0deg) scaleX(.92) scaleY(1.04)}50%{transform:rotate(180deg) scaleX(1.04) scaleY(.92)}100%{transform:rotate(360deg) scaleX(.92) scaleY(1.04)}}
+@keyframes c-ellipse-b{0%{transform:rotate(25deg) scaleX(.82) scaleY(1.06)}50%{transform:rotate(205deg) scaleX(1.06) scaleY(.82)}100%{transform:rotate(385deg) scaleX(.82) scaleY(1.06)}}
+@keyframes c-core-pulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 #c8f16955,0 0 18px #c8f16944}60%{transform:scale(1.18);box-shadow:0 0 0 18px #c8f16900,0 0 28px #c8f16988}}
+@media(prefers-reduced-motion:reduce){.pulse,.status i,.orbit-one,.orbit-two,.orbit-three,.core,.core-inner,.node,.node i,.graphic-grid,.graphic-flow b,.graphic-flow .graphic-active,.contact-orbit,.c-ring,.c-core,.c-sat{animation:none!important}.button,.nav-cta,.project-arrow,.node,.contact-inner .button-light span{transition:none!important}}
+
+/* contact brief form */
+.contact-actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap;position:relative;z-index:2}
+.contact-mail{font:11px "DM Mono",monospace;letter-spacing:.04em;color:#b9c6b7;border-bottom:1px solid #536458;padding-bottom:3px}
+.contact-mail:hover{color:var(--lime);border-color:var(--lime)}
+.contact-form{position:relative;z-index:2;max-width:520px;margin-top:26px;padding:22px;border:1px solid #3c4d42;background:#1e2d28;border-radius:12px}
+.contact-form label{display:block;font:500 10px "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#a2b09e;margin:12px 0 6px}
+.contact-form .grid-two>div>label:first-child{margin-top:0}
+.contact-form input,.contact-form select,.contact-form textarea{width:100%;border:1px solid #3f5246;border-radius:8px;padding:10px 12px;background:#14201c;color:#f2f4ed;font:13px "DM Sans",sans-serif}
+.contact-form textarea{resize:vertical}
+.contact-form button[type="submit"]{margin-top:14px;border:0;cursor:pointer}
+.contact-err{color:#ff9473;font-size:12px;margin:10px 0 0}
+.contact-success strong{color:var(--lime);font-size:14px}
+.contact-success p{color:#c9d3c9;font-size:13px;margin:6px 0 0}

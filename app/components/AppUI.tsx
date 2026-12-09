@@ -21,9 +21,8 @@ export function ErrorBox({ error, code }: { error?: string; code?: string }) {
   if (!error) return null;
   return (
     <div className="app-error" role="alert">
-      <strong>{code === "not_configured" ? "Server not configured" : code === "rate_limited" ? "Slow down" : "Something went wrong"}</strong>
+      <strong>{code === "not_configured" ? "AI service unavailable" : code === "rate_limited" ? "Slow down" : "Something went wrong"}</strong>
       <p>{error}</p>
-      {code === "not_configured" && <p>Set <code>ANTHROPIC_API_KEY</code> in your hosting environment (see <code>.env.example</code>) and redeploy.</p>}
     </div>
   );
 }

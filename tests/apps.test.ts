@@ -7,6 +7,10 @@ import { POST as supportPOST } from "../app/api/support/route";
 import { POST as mcpPOST } from "../app/api/mcp/route";
 import { POST as gatewayPOST } from "../app/api/gateway-agent/route";
 import { POST as workflowPOST } from "../app/api/workflow/route";
+import { POST as ingestionPOST } from "../app/api/ingestion/route";
+import { POST as webhookPOST } from "../app/api/mcp/webhook/route";
+import { POST as pilotPOST } from "../app/api/pilot/route";
+import { POST as contactPOST } from "../app/api/contact/route";
 import { GET as healthGET } from "../app/api/health/route";
 import { GET as metricsGET } from "../app/api/metrics/route";
 import { sanitizeRun, decide, newRun, type Run } from "../app/lib/workflow";
@@ -54,8 +58,11 @@ test("rag: validates input", async () => {
 });
 
 test("rag: returns 503 when the API key is missing", async () => {
+  const prevGemini = process.env.GEMINI_API_KEY;
   delete process.env.ANTHROPIC_API_KEY;
+  delete process.env.GEMINI_API_KEY;
   const r = await j(await post(ragPOST, { question: "How do I request annual leave?" }));
+  if (prevGemini) process.env.GEMINI_API_KEY = prevGemini;
   assert.equal(r.status, 503);
   assert.equal(r.data.code, "not_configured");
 });
@@ -232,10 +239,13 @@ test("workflow: planner returning junk fails safely", async () => {
 
 // ---------- Delivery ----------
 test("health reports degraded without a key and ok with one", async () => {
+  const prevGemini = process.env.GEMINI_API_KEY;
   delete process.env.ANTHROPIC_API_KEY;
+  delete process.env.GEMINI_API_KEY;
   assert.equal((await (await healthGET()).json()).status, "degraded");
   process.env.ANTHROPIC_API_KEY = "k";
   assert.equal((await (await healthGET()).json()).status, "ok");
+  if (prevGemini) process.env.GEMINI_API_KEY = prevGemini;
 });
 
 test("metrics record calls, tokens and errors per app", async () => {
@@ -255,4 +265,114 @@ test("rate limiting kicks in per IP", async () => {
   const codes = [(await go()).status, (await go()).status, (await go()).status, (await go()).status];
   delete process.env.RATE_LIMIT_PER_10MIN;
   assert.deepEqual(codes, [200, 200, 200, 429]);
+});
+
+// ---------- Completed project capabilities ----------
+test("rag: tenant ACL filters restricted passages before retrieval", async () => {
+  script();
+  const { data } = await j(await post(ragPOST, { question: "How do I request annual leave?", tenant: "public" }));
+  assert.equal(data.abstained, true);
+  assert.equal(data.modelCalled, false);
+  assert.ok(data.filteredOutCount > 0);
+});
+
+test("support: escalated cases enter queue and can be resolved by operator", async () => {
+  script({ tool_use: [{ name: "escalate_to_human", input: { category: "billing", reason: "duplicate charge" } }] }, { text: "Escalated." });
+  const r1 = await j(await post(supportPOST, { message: "I was charged twice" }));
+  const pending = r1.data.escalations.find((e: { status: string }) => e.status === "pending");
+  assert.ok(pending);
+  const r2 = await j(await post(supportPOST, { action: "decide_escalation", id: pending.id, decision: "approved", note: "Refunded manually" }));
+  assert.equal(r2.status, 200);
+  assert.equal(r2.data.updated.status, "approved");
+});
+
+test("gateway: write approval hook queues write tool until operator approves", async () => {
+  script(
+    { tool_use: [{ name: "add_order_note", input: { order_id: "A-2077", note: "Needs review" } }] },
+    { text: "Queued for approval." },
+  );
+  const r1 = await j(await post(gatewayPOST, { token: "demo-write-token", task: "Add note to A-2077", requireWriteApproval: true }));
+  const pending = r1.data.approvals.find((a: { status: string }) => a.status === "pending");
+  assert.ok(pending);
+  const auditRoute = await import("../app/api/mcp/audit/route");
+  const r2 = await j(await post(auditRoute.POST, { id: pending.id, approve: true }));
+  assert.equal(r2.status, 200);
+  assert.equal(r2.data.approval.status, "approved");
+});
+
+test("eval: supports held-out split and persists run history", async () => {
+  script(
+    { text: "Use the approved portal [ex-1.4]." },
+    { text: "Within 5 minutes [eng-1.2]." },
+    { text: "Paused after 14:00 UTC [eng-2.1]." },
+  );
+  const { data } = await j(await post(evalPOST, { split: "held-out" }));
+  assert.equal(data.total, 4);
+  assert.equal(data.passed, 4);
+  assert.ok(data.history.length >= 1);
+});
+
+// ---------- Ingestion, Webhook, Pilot, Contact ----------
+test("ingestion: redacts PII, isolates bad rows in DLQ, commits and replays", async () => {
+  const csv = "Order #,Client,Email Address,Order_Total,Order_Status,Memo\nA-7001,Kofi Mensah,kofi@ghana.co,150,Processing,Key sk_live_secret123\nbad,No Email,bad,-5,Unknown,broken";
+  const dry = await j(await post(ingestionPOST, { payload: csv, piiMode: "mask", useAiMapping: false }));
+  assert.equal(dry.status, 200);
+  assert.equal(dry.data.validRows.length, 1);
+  assert.equal(dry.data.dlqRows.length, 1);
+  assert.ok(dry.data.piiStats.emails >= 1 && dry.data.piiStats.tokens >= 1);
+
+  const commit = await j(await post(ingestionPOST, { action: "commit", batchId: dry.data.batchId }));
+  assert.equal(commit.data.committed, 1);
+
+  const replay = await j(await post(ingestionPOST, {
+    action: "replay",
+    dlqId: dry.data.dlqRows[0].id,
+    patched: { order_id: "A-7002", customer_name: "Fixed User", email: "fixed@ghana.co", amount_usd: "45", status: "Pending" },
+  }));
+  assert.equal(replay.data.ok, true);
+  assert.equal(replay.data.dlq.length, 0);
+});
+
+test("webhook: verifies HMAC, deduplicates idempotency keys, retries 429, and replays DLQ", async () => {
+  const badSig = await j(await post(webhookPOST, { eventType: "order.updated", idempotencyKey: "k_bad", failureMode: "invalid_signature" }));
+  assert.equal(badSig.data.delivery.status, "rejected");
+
+  const retryOk = await j(await post(webhookPOST, { eventType: "order.updated", idempotencyKey: "k_dup_1", failureMode: "transient_429" }));
+  assert.equal(retryOk.data.delivery.status, "delivered");
+  assert.equal(retryOk.data.delivery.attempts.length, 3);
+
+  const dup = await j(await post(webhookPOST, { eventType: "order.updated", idempotencyKey: "k_dup_1", failureMode: "none" }));
+  assert.equal(dup.data.delivery.deduplicated, true);
+
+  const dlqRes = await j(await post(webhookPOST, { eventType: "order.updated", idempotencyKey: "k_fail_1", failureMode: "permanent_500" }));
+  assert.equal(dlqRes.data.delivery.status, "dlq");
+  const replayed = await j(await post(webhookPOST, { action: "replay", id: dlqRes.data.delivery.id }));
+  assert.equal(replayed.data.replayed.status, "delivered");
+});
+
+test("pilot: generates structured 2-week spec and unit economics", async () => {
+  script({
+    text: JSON.stringify({
+      problemStatement: "Manual order triage bottlenecks ops.",
+      inScope: ["Order lookup", "Address update", "Eval suite"],
+      outOfScope: ["Refunds", "Billing edits"],
+      architectureBoundary: "Scoped read/write tools with human gate.",
+      successMetrics: [">=90% accuracy"],
+      week1Plan: ["Ingest & baseline"],
+      week2Plan: ["Shadow rollout"],
+      risks: [{ risk: "Dirty CSV", mitigation: "Dry-run + DLQ" }],
+    }),
+  });
+  const { status, data } = await j(await post(pilotPOST, { company: "Acme", brief: "We handle 5000 tickets/month manually.", monthlyTickets: 5000, avgMinutesPerTicket: 10, hourlyCostUsd: 30 }));
+  assert.equal(status, 200);
+  assert.equal(data.spec.company, "Acme");
+  assert.ok(data.spec.economics.netMonthlySavingsUsd > 0);
+});
+
+test("contact: validates email and stores inquiry brief", async () => {
+  const bad = await j(await post(contactPOST, { name: "Alex", email: "not-an-email", message: "Looking for an FDE." }));
+  assert.equal(bad.status, 400);
+  const ok = await j(await post(contactPOST, { name: "Alex", email: "alex@company.com", topic: "FDE Role", message: "Let us talk about an FDE role." }));
+  assert.equal(ok.status, 200);
+  assert.equal(ok.data.ok, true);
 });

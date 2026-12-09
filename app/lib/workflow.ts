@@ -4,7 +4,17 @@ import { ValidationError } from "./http";
 export const LIMITS = { steps: 4, retries: 1, calls: 12 };
 export type RunState = "planning" | "executing" | "verifying" | "awaiting_approval" | "approved" | "rejected" | "failed";
 export type Step = { title: string; result: string; attempts: number; verified: boolean; feedback: string };
-export type Run = { goal: string; context: string; state: RunState; cursor: number; calls: number; steps: Step[]; log: string[] };
+export type Run = {
+  id?: string;
+  updatedAt?: string;
+  goal: string;
+  context: string;
+  state: RunState;
+  cursor: number;
+  calls: number;
+  steps: Step[];
+  log: string[];
+};
 
 const STATES: RunState[] = ["planning", "executing", "verifying", "awaiting_approval", "approved", "rejected", "failed"];
 // Allowed transitions are explicit, so impossible states are unreachable.
@@ -16,8 +26,42 @@ const NEXT: Record<RunState, RunState[]> = {
   approved: [], rejected: [], failed: [],
 };
 
+const g = globalThis as unknown as { __wfRuns?: Run[]; __wfSeq?: number };
+const savedRuns = (g.__wfRuns ??= []);
+g.__wfSeq ??= 0;
+
+export function saveWorkflowRun(run: Run): Run {
+  const stamped: Run = {
+    ...structuredClone(run),
+    id: run.id || `wf-${++g.__wfSeq!}`,
+    updatedAt: new Date().toISOString(),
+  };
+  const idx = savedRuns.findIndex((r) => r.id === stamped.id);
+  if (idx >= 0) savedRuns[idx] = stamped;
+  else {
+    savedRuns.unshift(stamped);
+    if (savedRuns.length > 20) savedRuns.pop();
+  }
+  return stamped;
+}
+
+export const listWorkflowRuns = () => [...savedRuns];
+export function clearWorkflowRuns() {
+  savedRuns.length = 0;
+}
+
 export function newRun(goal: string, context: string): Run {
-  return { goal, context, state: "planning", cursor: 0, calls: 0, steps: [], log: ["Run created"] };
+  return {
+    id: `wf-${++g.__wfSeq!}`,
+    updatedAt: new Date().toISOString(),
+    goal,
+    context,
+    state: "planning",
+    cursor: 0,
+    calls: 0,
+    steps: [],
+    log: [`[${new Date().toISOString().slice(11, 19)}] Run created`],
+  };
 }
 
 const clip = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : "");
@@ -32,9 +76,15 @@ export function sanitizeRun(x: unknown): Run {
     return { title: clip(r.title, 120), result: clip(r.result, 1200), attempts: int(r.attempts, LIMITS.retries + 1), verified: r.verified === true, feedback: clip(r.feedback, 300) };
   });
   const run: Run = {
-    goal: clip(o.goal, 400), context: clip(o.context, 1500), state: o.state as RunState,
-    cursor: int(o.cursor, LIMITS.steps), calls: int(o.calls, LIMITS.calls),
-    steps, log: (Array.isArray(o.log) ? o.log : []).slice(-40).map((l) => clip(l, 200)),
+    id: typeof o.id === "string" && o.id.trim() ? clip(o.id.trim(), 30) : undefined,
+    updatedAt: typeof o.updatedAt === "string" ? clip(o.updatedAt, 40) : undefined,
+    goal: clip(o.goal, 400),
+    context: clip(o.context, 1500),
+    state: o.state as RunState,
+    cursor: int(o.cursor, LIMITS.steps),
+    calls: int(o.calls, LIMITS.calls),
+    steps,
+    log: (Array.isArray(o.log) ? o.log : []).slice(-40).map((l) => clip(l, 200)),
   };
   if (!run.goal) throw new ValidationError("Run has no goal.");
   if (run.state !== "planning" && !steps.length) throw new ValidationError("Run has no steps.");
@@ -44,7 +94,7 @@ export function sanitizeRun(x: unknown): Run {
 function go(run: Run, to: RunState, note: string) {
   if (!NEXT[run.state].includes(to)) throw new ValidationError(`Illegal transition ${run.state} → ${to}.`);
   run.state = to;
-  run.log.push(note);
+  run.log.push(`[${new Date().toISOString().slice(11, 19)}] ${note}`);
 }
 
 const ctx = (r: Run) => `<goal>${r.goal.replace(/</g, "&lt;")}</goal>\n<context>${r.context.replace(/</g, "&lt;")}</context>`;
