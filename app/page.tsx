@@ -32,7 +32,7 @@ export default function Home() {
       <nav className="nav shell">
         <a className="brand" href="#top"><span className="brand-mark">FA</span><span>FRANCK ASKET<span className="brand-sub">ENGINEERING PORTFOLIO</span></span></a>
         <div className="nav-links"><a href="#work">Selected work</a><a href="#approach">Approach</a><a href="#about">About</a></div>
-        <a className="nav-cta" href="mailto:hello@franckasket.dev">Let&apos;s talk <span>↗</span></a>
+        <a className="nav-cta" href="https://github.com/frank-asket">Let&apos;s talk <span>↗</span></a>
       </nav>
 
       <section className="hero shell" id="top">
@@ -40,7 +40,7 @@ export default function Home() {
           <div className="eyebrow"><span className="pulse" /> FORWARD DEPLOYED ENGINEER · ACCRA, GHANA</div>
           <h1>I turn complex<br /><em>AI ideas</em> into<br />working systems.</h1>
           <p className="hero-text">I work at the intersection of engineering and real-world operations — building useful AI products, integrating them into existing workflows, and making them reliable in production.</p>
-          <div className="hero-actions"><a className="button button-dark" href="#work">Explore selected work <span>↓</span></a><a className="text-link" href="mailto:hello@franckasket.dev">Get in touch ↗</a></div>
+          <div className="hero-actions"><a className="button button-dark" href="#work">Explore selected work <span>↓</span></a><a className="text-link" href="https://github.com/frank-asket">Get in touch ↗</a></div>
           <div className="hero-meta"><span>7+ YEARS BUILDING SOFTWARE</span><span>AI SYSTEMS · FULL-STACK · DELIVERY</span></div>
         </div>
         <div className="hero-art" aria-label="Abstract system architecture illustration">
@@ -75,8 +75,8 @@ export default function Home() {
 
       <section className="capabilities-section shell" id="about"><div className="eyebrow">03 / CAPABILITIES</div><div className="capability-grid"><h2>From first<br /><em>conversation</em><br />to production.</h2><div>{capabilities.map(([title, desc]) => <div className="capability" key={title}><span>{title}</span><p>{desc}</p></div>)}</div></div></section>
 
-      <section className="contact-section"><div className="shell contact-inner"><div className="eyebrow">HAVE A CHALLENGE IN MIND?</div><h2>Let&apos;s make<br /><em>it work.</em></h2><p>Open to Forward Deployed Engineer, AI Engineer, and product engineering opportunities — remote or on-site.</p><a className="button button-light" href="mailto:hello@franckasket.dev">Start a conversation ↗</a><div className="contact-orbit" /></div></section>
-      <footer className="footer shell"><a className="brand" href="#top"><span className="brand-mark">FA</span><span>FRANCK ASKET<span className="brand-sub">ENGINEERING PORTFOLIO</span></span></a><span>© 2026 FRANCK ASKET · BUILT WITH INTENTION</span><div><a href="https://github.com/frank-asket" target="_blank" rel="noreferrer">GITHUB ↗</a><a href="mailto:hello@franckasket.dev">EMAIL ↗</a></div></footer>
+      <section className="contact-section"><div className="shell contact-inner"><div className="eyebrow">HAVE A CHALLENGE IN MIND?</div><h2>Let&apos;s make<br /><em>it work.</em></h2><p>Open to Forward Deployed Engineer, AI Engineer, and product engineering opportunities — remote or on-site.</p><a className="button button-light" href="https://github.com/frank-asket">Start a conversation ↗</a><div className="contact-orbit" /></div></section>
+      <footer className="footer shell"><a className="brand" href="#top"><span className="brand-mark">FA</span><span>FRANCK ASKET<span className="brand-sub">ENGINEERING PORTFOLIO</span></span></a><span>© 2026 FRANCK ASKET · BUILT WITH INTENTION</span><div><a href="https://github.com/frank-asket" target="_blank" rel="noreferrer">GITHUB ↗</a><a href="https://github.com/frank-asket">EMAIL ↗</a></div></footer>
     </main>
   );
 }
