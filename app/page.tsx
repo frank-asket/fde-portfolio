@@ -14,6 +14,7 @@ const capabilities = [
 
 export default function Home() {
   const [active, setActive] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
   const selected = projects[active];
 
   return (
@@ -21,6 +22,22 @@ export default function Home() {
       <nav className="nav shell">
         <a className="brand" href="#top"><span className="brand-mark">FA</span><span>FRANCK ASKET<span className="brand-sub">ENGINEERING PORTFOLIO</span></span></a>
         <div className="nav-links"><a href="#work">Selected work</a><a href="#approach">Approach</a><a href="#about">About</a></div>
+        <button
+          className="mobile-menu-toggle"
+          type="button"
+          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-navigation"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span /><span />
+        </button>
+        <div id="mobile-navigation" className={menuOpen ? "mobile-nav-panel is-open" : "mobile-nav-panel"} aria-hidden={!menuOpen}>
+          <a href="#work" onClick={() => setMenuOpen(false)}>Selected work</a>
+          <a href="#approach" onClick={() => setMenuOpen(false)}>Approach</a>
+          <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
+          <a href="#contact" onClick={() => setMenuOpen(false)}>Let&apos;s talk ↗</a>
+        </div>
         <a className="nav-cta" href="#contact">Let&apos;s talk <span>↗</span></a>
       </nav>
 
