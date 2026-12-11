@@ -27,7 +27,7 @@ The portfolio should make the engineering work feel tangible. The visitor should
 
 - Desktop: two-column hero and selected-work composition.
 - Tablet: hero and project details become single-column; project list remains scannable.
-- Mobile: compact navigation, reduced display scale, two-column process steps, and full-width project details.
+- Mobile: an accessible menu toggle with a collapsible navigation panel, reduced display scale, two-column process steps, and full-width project details.
 
 ## Content and truth
 
