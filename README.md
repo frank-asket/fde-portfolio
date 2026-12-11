@@ -31,9 +31,13 @@ Each project has a working app at `/apps/<name>`: `rag`, `support`, `eval`, `gat
 Demo state (orders, audit log, metrics, rate limits) is in memory, so it resets on restart and is per server instance. Cost figures only appear if you set your own `COST_IN_PER_MTOK` / `COST_OUT_PER_MTOK`.
 
 ```bash
-npm test                      # 30 tests against a mocked Anthropic API, no key needed
+npm test                      # 40 tests against a mocked Anthropic API, no key needed
 docker compose up --build     # needs ANTHROPIC_API_KEY in your shell
 ```
+
+## Continuous integration
+
+GitHub Actions runs on every pull request to `main` and every push to `main`. The quality gate installs from `pnpm-lock.yaml`, then runs ESLint, TypeScript type checking, the test suite, and a production build. No Anthropic API key is required for these checks.
 
 ## What's inside
 

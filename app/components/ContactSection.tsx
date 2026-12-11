@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { api } from "../lib/client";
 
 const TOPICS = ["FDE Role", "2-Week AI Pilot", "Architecture Review", "General"] as const;
+const CONTACT_EMAIL = "asketfranckolivieralex@gmail.com";
 
 export function ContactSection() {
   const [open, setOpen] = useState(false);
@@ -11,23 +11,16 @@ export function ContactSection() {
   const [email, setEmail] = useState("");
   const [topic, setTopic] = useState<string>(TOPICS[0]);
   const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [sentId, setSentId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [draftReady, setDraftReady] = useState(false);
 
-  async function submit(e: React.FormEvent) {
+  function submit(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
-    setError(null);
-    const r = await api<{ ok: boolean; id: string }>("/api/contact", { name, email, topic, message });
-    if (r.error) setError(r.error);
-    else if (r.data) {
-      setSentId(r.data.id);
-      setName("");
-      setEmail("");
-      setMessage("");
-    }
-    setBusy(false);
+    const subject = encodeURIComponent(`Portfolio enquiry: ${topic}`);
+    const body = encodeURIComponent(
+      `Name: ${name}\nEmail: ${email}\nTopic: ${topic}\n\n${message}`,
+    );
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+    setDraftReady(true);
   }
 
   return (
@@ -41,21 +34,22 @@ export function ContactSection() {
           <button
             type="button"
             className="button button-light"
-            onClick={() => { setOpen((o) => !o); setSentId(null); }}
+            onClick={() => { setOpen((o) => !o); setDraftReady(false); }}
           >
             {open ? "Hide brief form" : "Start a conversation"} <span>↗</span>
           </button>
-          <a className="contact-mail" href="mailto:asketfranckolivieralex@gmail.com">
-            asketfranckolivieralex@gmail.com ↗
+          <a className="contact-mail" href={`mailto:${CONTACT_EMAIL}`}>
+            {CONTACT_EMAIL} ↗
           </a>
         </div>
 
         {open && (
           <form className="contact-form" onSubmit={submit}>
-            {sentId ? (
+            {draftReady ? (
               <div className="contact-success" role="status">
-                <strong>Brief received ({sentId})</strong>
-                <p>Thanks for reaching out. You can also email directly at asketfranckolivieralex@gmail.com.</p>
+                <strong>Your email draft is ready.</strong>
+                <p>Your email app should open with the brief filled in. Review it and press Send to complete delivery. If it did not open, email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+                <button type="button" className="button button-light" onClick={() => setDraftReady(false)}>Edit brief</button>
               </div>
             ) : (
               <>
@@ -75,9 +69,8 @@ export function ContactSection() {
                 </select>
                 <label htmlFor="c-msg">Challenge or role details</label>
                 <textarea id="c-msg" required minLength={10} maxLength={1200} rows={3} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Share the problem, workflow, or role you are hiring for…" />
-                {error && <p className="contact-err">{error}</p>}
-                <button type="submit" className="button button-light" disabled={busy}>
-                  {busy ? "Sending…" : "Send brief"} <span>→</span>
+                <button type="submit" className="button button-light">
+                  Prepare email <span>→</span>
                 </button>
               </>
             )}
