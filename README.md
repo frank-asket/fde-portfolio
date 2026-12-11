@@ -35,7 +35,11 @@ npm test                      # 40 tests against a mocked Anthropic API, no key 
 docker compose up --build     # needs ANTHROPIC_API_KEY in your shell
 ```
 
-## Continuous integration\n\nGitHub Actions runs on every pull request to `main` and every push to `main`. The quality gate installs from the lockfile, then runs ESLint, TypeScript type checking, the test suite, and a production build. No Anthropic API key is required for these checks.\n\n## What's inside
+## Continuous integration
+
+GitHub Actions runs on every pull request to `main` and every push to `main`. The quality gate installs from `pnpm-lock.yaml`, then runs ESLint, TypeScript type checking, the test suite, and a production build. No Anthropic API key is required for these checks.
+
+## What's inside
 
 - **Working demos** (synthetic data, runs in the browser)
   - RAG: lexical retrieval over a small policy corpus, extractive answers, and abstention below an evidence threshold.
